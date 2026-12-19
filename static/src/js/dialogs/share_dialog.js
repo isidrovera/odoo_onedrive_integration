@@ -1,7 +1,6 @@
-
 /** @odoo-module **/
 
-import { Component, useState } from "@odoo/owl";
+import { Component, proxy, useProps, t } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { rpc } from "@web/core/network/rpc";
 import { useService } from "@web/core/utils/hooks";
@@ -10,16 +9,16 @@ export class ShareDialog extends Component {
     static template = "odoo_onedrive_integration.ShareDialog";
     static components = { Dialog };
 
-    static props = {
-        close: Function,
-        file: Object,
-        locationId: { type: [Number, Boolean], optional: true },
-    };
+    props = useProps({
+        close: t.function(),
+        file: t.object({}),
+        locationId: t.union([t.number(), t.boolean()]).optional(),
+    });
 
     setup() {
         this.notification = useService("notification");
 
-        this.state = useState({
+        this.state = proxy({
             shareType: "view",
             scope: "organization",
             link: null,

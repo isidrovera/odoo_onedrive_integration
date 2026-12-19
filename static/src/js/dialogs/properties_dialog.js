@@ -1,7 +1,6 @@
-
 /** @odoo-module **/
 
-import { Component } from "@odoo/owl";
+import { Component, useProps, t } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import {
     getFileIcon,
@@ -13,10 +12,10 @@ export class PropertiesDialog extends Component {
     static template = "odoo_onedrive_integration.PropertiesDialog";
     static components = { Dialog };
 
-    static props = {
-        close: Function,
-        file: Object,
-    };
+    props = useProps({
+        close: t.function(),
+        file: t.object({}),
+    });
 
     setup() {
         this.icon = getFileIcon(this.props.file);

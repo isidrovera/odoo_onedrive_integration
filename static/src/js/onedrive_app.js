@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, useState, useRef, onWillStart, onMounted, onWillUnmount } from "@odoo/owl";
+import { Component, proxy, signal, onWillStart, onMounted, onWillUnmount } from "@odoo/owl";
 
 import { registry } from "@web/core/registry";
 
@@ -32,13 +32,13 @@ export class OneDriveApp extends Component {
 
         this.notification = useService("notification");
 
-        this.rootRef = useRef("root");
+        this.rootRef = signal.ref();
 
-        this.fileInputRef = useRef("fileInput");
+        this.fileInputRef = signal.ref();
 
-        this.folderInputRef = useRef("folderInput");
+        this.folderInputRef = signal.ref();
 
-        this.state = useState({
+        this.state = proxy({
 
             files: [],
 
@@ -145,9 +145,9 @@ export class OneDriveApp extends Component {
 
         this.selectorMode = !!(
 
-            this.env.onedriveSelector &&
+            this.env?.onedriveSelector &&
 
-            this.env.onedriveSelector.mode === "select"
+            this.env?.onedriveSelector.mode === "select"
 
         );
 
@@ -1046,7 +1046,7 @@ export class OneDriveApp extends Component {
 
         if (!this.selectorMode) return;
 
-        const cb = this.env.onedriveSelector && this.env.onedriveSelector.onSelectionChange;
+        const cb = this.env?.onedriveSelector && this.env?.onedriveSelector.onSelectionChange;
 
         if (!cb) return;
 
@@ -1790,7 +1790,7 @@ export class OneDriveApp extends Component {
 
         if (this.selectorMode || !this.canEdit() || this.state.uploading) return;
 
-        this.fileInputRef.el?.click();
+        this.fileInputRef()?.click();
 
     }
 
@@ -1798,7 +1798,7 @@ export class OneDriveApp extends Component {
 
         if (this.selectorMode || !this.canEdit() || this.state.uploading) return;
 
-        this.folderInputRef.el?.click();
+        this.folderInputRef()?.click();
 
     }
 
@@ -1892,9 +1892,9 @@ export class OneDriveApp extends Component {
 
             this._uploadAbort = null;
 
-            if (this.fileInputRef.el) this.fileInputRef.el.value = "";
+            if (this.fileInputRef()) this.fileInputRef().value = "";
 
-            if (this.folderInputRef.el) this.folderInputRef.el.value = "";
+            if (this.folderInputRef()) this.folderInputRef().value = "";
 
             if (locationId === this.state.locationId && parentId === this.state.currentFolder) {
 
@@ -2216,7 +2216,7 @@ export class OneDriveApp extends Component {
 
         // Solo desactivar si salimos al exterior del componente
 
-        if (!this.rootRef.el || !this.rootRef.el.contains(ev.relatedTarget)) {
+        if (!this.rootRef() || !this.rootRef().contains(ev.relatedTarget)) {
 
             this.state.dragOver = false;
 

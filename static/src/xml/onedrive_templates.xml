@@ -1,13 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <templates xml:space="preserve">
 
 <t t-name="odoo_onedrive_integration.OneDriveApp">
-    <div class="o_onedrive_app" t-ref="root"
-         t-on-dragover="onDragOver"
-         t-on-dragleave="onDragLeave"
-         t-on-drop="onDrop">
+    <div class="o_onedrive_app" t-ref="this.rootRef" t-on-dragover="this.onDragOver" t-on-dragleave="this.onDragLeave" t-on-drop="this.onDrop">
 
-        <t t-set="stats" t-value="getStats()"/>
+        <t t-set="stats" t-value="this.getStats()"/>
 
         <!-- NAVEGACIÓN LATERAL -->
         <aside class="od_sidebar">
@@ -20,23 +17,23 @@
             </div>
             <nav class="od_nav">
                 <div class="od_nav_label">Documentos</div>
-                <button type="button" class="od_nav_item" t-att-class="{'active': state.section === 'documents'}" t-on-click="() => this.setSection('documents')"><i class="bi bi-folder2-open"/><span>Mis documentos</span></button>
-                <t t-if="!selectorMode">
-                    <button type="button" class="od_nav_item" t-att-class="{'active': state.section === 'shared'}" t-on-click="() => this.setSection('shared')"><i class="bi bi-share"/><span>Compartidos en esta carpeta</span></button>
-                    <button type="button" class="od_nav_item" t-att-class="{'active': state.section === 'recent'}" t-on-click="() => this.setSection('recent')"><i class="bi bi-clock-history"/><span>Modificados recientemente</span></button>
-                    <button type="button" class="od_nav_item" t-att-class="{'active': state.section === 'favorites'}" t-on-click="() => this.setSection('favorites')"><i class="bi bi-star"/><span>Favoritos de la sesión</span></button>
+                <button type="button" class="od_nav_item" t-att-class="{'active': this.state.section === 'documents'}" t-on-click="() =&gt; this.setSection('documents')"><i class="bi bi-folder2-open"/><span>Mis documentos</span></button>
+                <t t-if="!this.selectorMode">
+                    <button type="button" class="od_nav_item" t-att-class="{'active': this.state.section === 'shared'}" t-on-click="() =&gt; this.setSection('shared')"><i class="bi bi-share"/><span>Compartidos en esta carpeta</span></button>
+                    <button type="button" class="od_nav_item" t-att-class="{'active': this.state.section === 'recent'}" t-on-click="() =&gt; this.setSection('recent')"><i class="bi bi-clock-history"/><span>Modificados recientemente</span></button>
+                    <button type="button" class="od_nav_item" t-att-class="{'active': this.state.section === 'favorites'}" t-on-click="() =&gt; this.setSection('favorites')"><i class="bi bi-star"/><span>Favoritos de la sesión</span></button>
                 </t>
             </nav>
             <div class="od_spaces">
                 <div class="od_nav_label">Ubicación actual</div>
                 <div class="od_sidebar_location">
                     <i class="bi bi-building"/>
-                    <span t-esc="(state.currentLocation and state.currentLocation.name) or 'Sin ubicación'"/>
+                    <span t-out="(this.state.currentLocation &amp;&amp; this.state.currentLocation.name) || 'Sin ubicación'"/>
                 </div>
-                <small t-if="state.currentLocation">
+                <small t-if="this.state.currentLocation">
                     <i class="bi bi-shield-check"/>
-                    <t t-if="canManage()">Administrador</t>
-                    <t t-elif="canEdit()">Puede editar</t>
+                    <t t-if="this.canManage()">Administrador</t>
+                    <t t-elif="this.canEdit()">Puede editar</t>
                     <t t-else="">Solo lectura</t>
                 </small>
             </div>
@@ -47,16 +44,15 @@
             <header class="od_modern_header">
                 <div class="od_title_block">
                     <h1>Documentos</h1>
-                    <div class="od_header_path">Microsoft 365 <i class="bi bi-chevron-right"/> <t t-esc="getCurrentPath()"/></div>
+                    <div class="od_header_path">Microsoft 365 <i class="bi bi-chevron-right"/> <t t-out="this.getCurrentPath()"/></div>
                 </div>
                 <div class="od_header_tools">
                     <div class="od_searchbox">
                         <i class="bi bi-search"/>
-                        <input type="text" t-att-value="state.search" t-on-input="onSearchInput"
-                               t-on-keydown="onSearchSubmit" placeholder="Buscar documentos..."/>
-                        <button t-if="state.search" class="btn" t-on-click="() => this.clearSearch()"><i class="bi bi-x-lg"/></button>
+                        <input type="text" t-att-value="this.state.search" t-on-input="this.onSearchInput" t-on-keydown="this.onSearchSubmit" placeholder="Buscar documentos..."/>
+                        <button t-if="this.state.search" class="btn" t-on-click="() =&gt; this.clearSearch()"><i class="bi bi-x-lg"/></button>
                     </div>
-                    <button class="od_icon_button" t-on-click="() => this.refresh()" title="Actualizar"><i class="bi bi-arrow-clockwise"/></button>
+                    <button class="od_icon_button" t-on-click="() =&gt; this.refresh()" title="Actualizar"><i class="bi bi-arrow-clockwise"/></button>
                 </div>
             </header>
 
@@ -64,121 +60,116 @@
             <div class="od_commandbar">
                 <div class="od_location_selector">
                     <i class="bi bi-cloud-check"/>
-                    <select class="form-select" t-on-change="onLocationChange" t-att-value="state.locationId or ''">
-                        <t t-foreach="state.locations" t-as="location" t-key="location.id">
-                            <option t-att-value="location.id" t-att-selected="location.id === state.locationId"><t t-esc="location.name"/></option>
+                    <select class="form-select" t-on-change="this.onLocationChange" t-att-value="this.state.locationId || ''">
+                        <t t-foreach="this.state.locations" t-as="location" t-key="location.id">
+                            <option t-att-value="location.id" t-att-selected="location.id === this.state.locationId"><t t-out="location.name"/></option>
                         </t>
                     </select>
                 </div>
                 <div class="od_toolbar_actions">
                     <!-- MENÚ ÚNICO: creación real en Microsoft 365 y cargas existentes -->
-                    <t t-if="!selectorMode and canEdit()">
-                        <div class="od_create_dropdown" t-att-class="{'is-open': state.createMenuOpen}">
-                            <button type="button" class="btn od_btn_new od_create_trigger"
-                                    t-att-disabled="state.uploading or state.creatingDocument"
-                                    t-att-aria-expanded="state.createMenuOpen ? 'true' : 'false'"
-                                    aria-haspopup="true"
-                                    t-on-click.stop="() => this.toggleCreateMenu()">
+                    <t t-if="!this.selectorMode &amp;&amp; this.canEdit()">
+                        <div class="od_create_dropdown" t-att-class="{'is-open': this.state.createMenuOpen}">
+                            <button type="button" class="btn od_btn_new od_create_trigger" t-att-disabled="this.state.uploading || this.state.creatingDocument" t-att-aria-expanded="this.state.createMenuOpen ? 'true' : 'false'" aria-haspopup="true" t-on-click.stop="() =&gt; this.toggleCreateMenu()">
                                 <i class="bi bi-plus-lg"/>
                                 <span>Crear o subir</span>
-                                <i t-att-class="state.createMenuOpen ? 'bi bi-chevron-up' : 'bi bi-chevron-down'"/>
+                                <i t-att-class="this.state.createMenuOpen ? 'bi bi-chevron-up' : 'bi bi-chevron-down'"/>
                             </button>
-                            <div t-if="state.createMenuOpen" class="od_create_menu" role="menu">
+                            <div t-if="this.state.createMenuOpen" class="od_create_menu" role="menu">
                                 <div class="od_create_menu_group">Crear</div>
-                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() => this.createMenuFolder()">
+                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() =&gt; this.createMenuFolder()">
                                     <i class="bi bi-folder-plus od_create_icon_folder"/><span>Carpeta</span>
                                 </button>
-                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() => this.createNewDocument('word')">
+                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() =&gt; this.createNewDocument('word')">
                                     <i class="bi bi-file-earmark-word od_create_icon_word"/><span>Documento de Word</span>
                                 </button>
-                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() => this.createNewDocument('excel')">
+                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() =&gt; this.createNewDocument('excel')">
                                     <i class="bi bi-file-earmark-excel od_create_icon_excel"/><span>Libro de Excel</span>
                                 </button>
-                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() => this.createNewDocument('powerpoint')">
+                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() =&gt; this.createNewDocument('powerpoint')">
                                     <i class="bi bi-file-earmark-ppt od_create_icon_powerpoint"/><span>Presentación de PowerPoint</span>
                                 </button>
                                 <div class="od_create_menu_separator"/>
                                 <div class="od_create_menu_group">Otros documentos</div>
-                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() => this.createNewDocument('text')">
+                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() =&gt; this.createNewDocument('text')">
                                     <i class="bi bi-file-earmark-text"/><span>Texto (.txt)</span>
                                 </button>
-                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() => this.createNewDocument('markdown')">
+                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() =&gt; this.createNewDocument('markdown')">
                                     <i class="bi bi-markdown"/><span>Markdown (.md)</span>
                                 </button>
-                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() => this.createNewDocument('csv')">
+                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() =&gt; this.createNewDocument('csv')">
                                     <i class="bi bi-filetype-csv"/><span>CSV</span>
                                 </button>
-                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() => this.createNewDocument('html')">
+                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() =&gt; this.createNewDocument('html')">
                                     <i class="bi bi-filetype-html"/><span>HTML</span>
                                 </button>
-                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() => this.createNewDocument('json')">
+                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() =&gt; this.createNewDocument('json')">
                                     <i class="bi bi-filetype-json"/><span>JSON</span>
                                 </button>
-                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() => this.createNewLink()">
+                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() =&gt; this.createNewLink()">
                                     <i class="bi bi-link-45deg"/><span>Vínculo (.url)</span>
                                 </button>
                                 <div class="od_create_menu_separator"/>
                                 <div class="od_create_menu_group">Subir</div>
-                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() => this.createMenuUpload('files')">
+                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() =&gt; this.createMenuUpload('files')">
                                     <i class="bi bi-cloud-arrow-up"/><span>Archivos</span>
                                 </button>
-                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() => this.createMenuUpload('folder')">
+                                <button type="button" role="menuitem" class="od_create_menu_item" t-on-click.stop="() =&gt; this.createMenuUpload('folder')">
                                     <i class="bi bi-folder-symlink"/><span>Carpeta completa</span>
                                 </button>
                             </div>
                         </div>
-                        <input type="file" t-ref="fileInput" multiple="multiple" style="display:none;" t-on-change="uploadFile"/>
-                        <input type="file" t-ref="folderInput" webkitdirectory="webkitdirectory" directory="directory" multiple="multiple" style="display:none;" t-on-change="uploadFile"/>
+                        <input type="file" t-ref="this.fileInputRef" multiple="multiple" style="display:none;" t-on-change="this.uploadFile"/>
+                        <input type="file" t-ref="this.folderInputRef" webkitdirectory="webkitdirectory" directory="directory" multiple="multiple" style="display:none;" t-on-change="this.uploadFile"/>
                     </t>
-                    <t t-if="state.selected.size > 0">
-                        <span class="od_selcount"><i class="bi bi-check-circle-fill"/> <t t-esc="state.selected.size"/> seleccionados</span>
-                        <button t-if="!selectorMode and canEdit()" class="btn btn-outline-primary" t-on-click="() => this.openMoveDialog('move')"><i class="bi bi-folder-symlink"/> Mover a...</button>
-                        <button t-if="!selectorMode and canEdit()" class="btn btn-outline-primary" t-on-click="() => this.openMoveDialog('copy')"><i class="bi bi-files"/> Copiar a...</button>
-                        <button t-if="!selectorMode" class="btn btn-outline-secondary" t-on-click="() => this.downloadSelected()"><i class="bi bi-download"/> Descargar</button>
-                        <button t-if="!selectorMode" class="btn btn-light" t-on-click="() => this.clearSelectedItems()">Cancelar selección</button>
-                        <button t-if="!selectorMode and canManage()" class="btn btn-danger" t-on-click="() => this.deleteSelected()"><i class="bi bi-trash"/> Eliminar</button>
+                    <t t-if="this.state.selected.size &gt; 0">
+                        <span class="od_selcount"><i class="bi bi-check-circle-fill"/> <t t-out="this.state.selected.size"/> seleccionados</span>
+                        <button t-if="!this.selectorMode &amp;&amp; this.canEdit()" class="btn btn-outline-primary" t-on-click="() =&gt; this.openMoveDialog('move')"><i class="bi bi-folder-symlink"/> Mover a...</button>
+                        <button t-if="!this.selectorMode &amp;&amp; this.canEdit()" class="btn btn-outline-primary" t-on-click="() =&gt; this.openMoveDialog('copy')"><i class="bi bi-files"/> Copiar a...</button>
+                        <button t-if="!this.selectorMode" class="btn btn-outline-secondary" t-on-click="() =&gt; this.downloadSelected()"><i class="bi bi-download"/> Descargar</button>
+                        <button t-if="!this.selectorMode" class="btn btn-light" t-on-click="() =&gt; this.clearSelectedItems()">Cancelar selección</button>
+                        <button t-if="!this.selectorMode &amp;&amp; this.canManage()" class="btn btn-danger" t-on-click="() =&gt; this.deleteSelected()"><i class="bi bi-trash"/> Eliminar</button>
                     </t>
                     <div class="od_viewswitch">
-                        <button class="btn" t-att-class="{'active': state.view === 'list'}" t-on-click="() => this.setView('list')" title="Lista"><i class="bi bi-list-ul"/></button>
-                        <button class="btn" t-att-class="{'active': state.view === 'grid'}" t-on-click="() => this.setView('grid')" title="Cuadrícula"><i class="bi bi-grid"/></button>
+                        <button class="btn" t-att-class="{'active': this.state.view === 'list'}" t-on-click="() =&gt; this.setView('list')" title="Lista"><i class="bi bi-list-ul"/></button>
+                        <button class="btn" t-att-class="{'active': this.state.view === 'grid'}" t-on-click="() =&gt; this.setView('grid')" title="Cuadrícula"><i class="bi bi-grid"/></button>
                     </div>
                 </div>
             </div>
 
             <!-- RESUMEN -->
             <section class="od_stats">
-                <article class="od_stat_card blue"><span class="od_stat_icon"><i class="bi bi-file-earmark-text"/></span><div><small>Archivos</small><strong t-esc="stats.files"/><span>En esta carpeta</span></div></article>
-                <article class="od_stat_card amber"><span class="od_stat_icon"><i class="bi bi-folder"/></span><div><small>Carpetas</small><strong t-esc="stats.folders"/><span>En esta carpeta</span></div></article>
-                <article class="od_stat_card violet"><span class="od_stat_icon"><i class="bi bi-database"/></span><div><small>Tamaño visible</small><strong t-esc="formatBytes(stats.totalSize)"/><span>Solo archivos actuales</span></div></article>
-                <article class="od_stat_card green"><span class="od_stat_icon"><i class="bi bi-clock"/></span><div><small>Modificados hoy</small><strong t-esc="stats.modifiedToday"/><span>Últimas 24 horas</span></div></article>
+                <article class="od_stat_card blue"><span class="od_stat_icon"><i class="bi bi-file-earmark-text"/></span><div><small>Archivos</small><strong t-out="stats.files"/><span>En esta carpeta</span></div></article>
+                <article class="od_stat_card amber"><span class="od_stat_icon"><i class="bi bi-folder"/></span><div><small>Carpetas</small><strong t-out="stats.folders"/><span>En esta carpeta</span></div></article>
+                <article class="od_stat_card violet"><span class="od_stat_icon"><i class="bi bi-database"/></span><div><small>Tamaño visible</small><strong t-out="this.formatBytes(stats.totalSize)"/><span>Solo archivos actuales</span></div></article>
+                <article class="od_stat_card green"><span class="od_stat_icon"><i class="bi bi-clock"/></span><div><small>Modificados hoy</small><strong t-out="stats.modifiedToday"/><span>Últimas 24 horas</span></div></article>
             </section>
 
             <!-- RUTA -->
             <div class="od_breadcrumb">
-                <button t-if="state.path.length > 0" class="od_back_button" t-on-click="() => this.goUp()" title="Subir"><i class="bi bi-arrow-left"/></button>
-                <span class="od_crumb" t-on-click="() => this.goRoot()"><i class="bi bi-house-door"/> <t t-esc="(state.currentLocation and state.currentLocation.name) or 'Ubicación'"/></span>
-                <t t-foreach="state.path" t-as="p" t-key="p.id">
+                <button t-if="this.state.path.length &gt; 0" class="od_back_button" t-on-click="() =&gt; this.goUp()" title="Subir"><i class="bi bi-arrow-left"/></button>
+                <span class="od_crumb" t-on-click="() =&gt; this.goRoot()"><i class="bi bi-house-door"/> <t t-out="(this.state.currentLocation &amp;&amp; this.state.currentLocation.name) || 'Ubicación'"/></span>
+                <t t-foreach="this.state.path" t-as="p" t-key="p.id">
                     <i class="bi bi-chevron-right od_crumb_sep"/>
-                    <span class="od_crumb" t-on-click="() => this.goTo(p_index)"><t t-esc="p.name"/></span>
+                    <span class="od_crumb" t-on-click="() =&gt; this.goTo(p_index)"><t t-out="p.name"/></span>
                 </t>
-                <span t-if="state.searching" class="od_searchbadge"><i class="bi bi-search"/> Resultados para “<t t-esc="state.search"/>”</span>
+                <span t-if="this.state.searching" class="od_searchbadge"><i class="bi bi-search"/> Resultados para “<t t-out="this.state.search"/>”</span>
             </div>
 
             <!-- PROGRESO -->
-            <div t-if="state.uploadProgress" class="od_uploadbar">
+            <div t-if="this.state.uploadProgress" class="od_uploadbar">
             <div class="od_uploadbar_info">
                 <i class="bi bi-cloud-upload"/>
-                Subiendo: <strong><t t-esc="state.uploadProgress.name"/></strong>
-                <span><t t-esc="state.uploadProgress.percent"/>%</span>
+                Subiendo: <strong><t t-out="this.state.uploadProgress.name"/></strong>
+                <span><t t-out="this.state.uploadProgress.percent"/>%</span>
             </div>
-            <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="() => this.cancelUpload()">Cancelar archivo</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="() =&gt; this.cancelUpload()">Cancelar archivo</button>
             <div class="od_progress">
-                <div class="od_progress_bar"
-                     t-att-style="`width: ${state.uploadProgress.percent}%`"/>
+                <div class="od_progress_bar" t-att-style="`width: ${this.state.uploadProgress.percent}%`"/>
             </div>
             </div>
 
-            <div t-if="state.dragOver and !selectorMode" class="od_dropoverlay">
+            <div t-if="this.state.dragOver &amp;&amp; !this.selectorMode" class="od_dropoverlay">
             <div class="od_dropmsg">
                 <i class="bi bi-cloud-upload-fill"/>
                 <h2>Suelta los archivos aquí</h2>
@@ -186,52 +177,39 @@
             </div>
             </div>
 
-            <div t-if="state.error and !state.loading" class="alert alert-danger m-3" role="alert"><t t-esc="state.error"/></div>
-            <div t-if="state.loading" class="od_loading">
+            <div t-if="this.state.error &amp;&amp; !this.state.loading" class="alert alert-danger m-3" role="alert"><t t-out="this.state.error"/></div>
+            <div t-if="this.state.loading" class="od_loading">
             <div class="od_spinner"/>
             <p>Cargando archivos...</p>
             </div>
 
-            <div t-if="!state.loading and !state.error and state.locations.length === 0" class="od_empty">
+            <div t-if="!this.state.loading &amp;&amp; !this.state.error &amp;&amp; this.state.locations.length === 0" class="od_empty">
             <i class="bi bi-shield-lock"/>
             <h3>No tienes ubicaciones documentales asignadas</h3>
             <p>Solicita acceso al administrador Microsoft 365.</p>
             </div>
-            <div t-elif="!state.loading and !state.error and state.filteredFiles.length === 0" class="od_empty">
+            <div t-elif="!this.state.loading &amp;&amp; !this.state.error &amp;&amp; this.state.filteredFiles.length === 0" class="od_empty">
             <i class="bi bi-folder2-open"/>
-            <h3 t-if="state.searching">No hay resultados para "<t t-esc="state.search"/>"</h3>
+            <h3 t-if="this.state.searching">No hay resultados para "<t t-out="this.state.search"/>"</h3>
             <h3 t-else="">Esta carpeta está vacía</h3>
-            <p t-if="!selectorMode">Arrastra archivos aquí o utiliza Crear o subir</p>
+            <p t-if="!this.selectorMode">Arrastra archivos aquí o utiliza Crear o subir</p>
             </div>
 
-            <div class="od_content_shell" t-if="!state.loading and !state.error and state.filteredFiles.length > 0">
+            <div class="od_content_shell" t-if="!this.state.loading &amp;&amp; !this.state.error &amp;&amp; this.state.filteredFiles.length &gt; 0">
                 <section class="od_files_panel">
 
-        <div t-if="state.view === 'grid'"
-             class="od_grid">
-            <t t-foreach="state.filteredFiles" t-as="file" t-key="file.id">
-                <t t-set="ic" t-value="getFileIcon(file)"/>
-                <div class="od_card"
-                     t-att-draggable="!selectorMode and canEdit() ? 'true' : 'false'"
-                     t-on-dragstart="(ev) => this.onItemDragStart(file, ev)"
-                     t-on-dragend="() => this.onItemDragEnd()"
-                     t-on-dragover="(ev) => this.onFolderDragOver(file, ev)"
-                     t-on-dragleave="(ev) => this.onFolderDragLeave(file, ev)"
-                     t-on-drop="(ev) => this.onFolderDrop(file, ev)"
-                     t-att-class="{'selected': isSelected(file), 'od_drop_target': state.dropFolderId === file.id}"
-                     t-on-click="(ev) => this.selectForDetails(file, ev)"
-                     t-on-dblclick="() => this.openFolder(file)"
-                     t-on-contextmenu="(ev) => this.openCtxMenu(file, ev)">
+        <div t-if="this.state.view === 'grid'" class="od_grid">
+            <t t-foreach="this.state.filteredFiles" t-as="file" t-key="file.id">
+                <t t-set="ic" t-value="this.getFileIcon(file)"/>
+                <div class="od_card" t-att-draggable="!this.selectorMode &amp;&amp; this.canEdit() ? 'true' : 'false'" t-on-dragstart="(ev) =&gt; this.onItemDragStart(file, ev)" t-on-dragend="() =&gt; this.onItemDragEnd()" t-on-dragover="(ev) =&gt; this.onFolderDragOver(file, ev)" t-on-dragleave="(ev) =&gt; this.onFolderDragLeave(file, ev)" t-on-drop="(ev) =&gt; this.onFolderDrop(file, ev)" t-att-class="{'selected': this.isSelected(file), 'od_drop_target': this.state.dropFolderId === file.id}" t-on-click="(ev) =&gt; this.selectForDetails(file, ev)" t-on-dblclick="() =&gt; this.openFolder(file)" t-on-contextmenu="(ev) =&gt; this.openCtxMenu(file, ev)">
 
-                    <div class="od_card_check" t-on-click.stop="(ev) => this.toggleSelect(file, ev)">
-                        <i t-att-class="isSelected(file) ? 'bi bi-check-square-fill' : 'bi bi-square'"/>
+                    <div class="od_card_check" t-on-click.stop="(ev) =&gt; this.toggleSelect(file, ev)">
+                        <i t-att-class="this.isSelected(file) ? 'bi bi-check-square-fill' : 'bi bi-square'"/>
                     </div>
 
-                    <div class="od_card_thumb" t-on-click="() => this.openFolder(file)">
+                    <div class="od_card_thumb" t-on-click="() =&gt; this.openFolder(file)">
                         <t t-if="!file.folder">
-                             <img t-att-src="'/microsoft/thumbnail/' + file.id + '?location_id=' + state.locationId + '&amp;size=medium'"
-                                  loading="lazy" alt="Vista previa"
-                                  t-on-error="(ev) => { ev.target.style.display = 'none'; ev.target.nextElementSibling.style.display = 'flex'; }"/>
+                             <img t-att-src="'/microsoft/thumbnail/' + file.id + '?location_id=' + this.state.locationId + '&amp;size=medium'" loading="lazy" alt="Vista previa" t-on-error="(ev) =&gt; { ev.target.style.display = 'none'; ev.target.nextElementSibling.style.display = 'flex'; }"/>
                          </t>
                          <div class="od_card_icon" t-att-style="`color:${ic.color};${file.folder ? '' : 'display:none;'}`">
                             <i t-att-class="`bi ${ic.icon}`"/>
@@ -240,30 +218,30 @@
 
                     <div class="od_card_body">
                         <div class="od_card_name" t-att-title="file.name">
-                            <t t-esc="file.name"/>
+                            <t t-out="file.name"/>
                         </div>
                         <div class="od_card_meta">
                             <t t-if="file.folder">
-                                <t t-esc="(file.folder and file.folder.childCount) or 0"/> elementos
+                                <t t-out="(file.folder &amp;&amp; file.folder.childCount) || 0"/> elementos
                             </t>
                             <t t-else="">
-                                <t t-esc="formatBytes(file.size)"/>
+                                <t t-out="this.formatBytes(file.size)"/>
                             </t>
                             ·
-                            <t t-esc="formatDate(file.lastModifiedDateTime)"/>
+                            <t t-out="this.formatDate(file.lastModifiedDateTime)"/>
                         </div>
-                        <div class="od_card_author" t-att-title="'Creado por: '+ getCreatedBy(file)"><span class="od_avatar"><t t-esc="getCreatorInitials(file)"/></span><t t-esc="getCreatedBy(file)"/></div>
+                        <div class="od_card_author" t-att-title="'Creado por: '+ this.getCreatedBy(file)"><span class="od_avatar"><t t-out="this.getCreatorInitials(file)"/></span><t t-out="this.getCreatedBy(file)"/></div>
                     </div>
 
-                    <div t-if="!selectorMode" class="od_card_actions">
-                        <button class="btn" t-on-click.stop="(ev) => this.toggleFavorite(file, ev)" t-att-title="isFavorite(file) ? 'Quitar favorito' : 'Marcar favorito'"><i t-att-class="isFavorite(file) ? 'bi bi-star-fill' : 'bi bi-star'"/></button>
-                        <button class="btn" t-on-click.stop="() => this.previewFile(file)" title="Vista previa">
+                    <div t-if="!this.selectorMode" class="od_card_actions">
+                        <button class="btn" t-on-click.stop="(ev) =&gt; this.toggleFavorite(file, ev)" t-att-title="this.isFavorite(file) ? 'Quitar favorito' : 'Marcar favorito'"><i t-att-class="this.isFavorite(file) ? 'bi bi-star-fill' : 'bi bi-star'"/></button>
+                        <button class="btn" t-on-click.stop="() =&gt; this.previewFile(file)" title="Vista previa">
                             <i class="bi bi-eye"/>
                         </button>
-                        <button t-if="!file.folder" class="btn" t-on-click.stop="() => this.downloadItem(file)" title="Descargar">
+                        <button t-if="!file.folder" class="btn" t-on-click.stop="() =&gt; this.downloadItem(file)" title="Descargar">
                             <i class="bi bi-download"/>
                         </button>
-                        <button class="btn" t-on-click.stop="(ev) => this.openCtxMenu(file, ev)" title="Más">
+                        <button class="btn" t-on-click.stop="(ev) =&gt; this.openCtxMenu(file, ev)" title="Más">
                             <i class="bi bi-three-dots-vertical"/>
                         </button>
                     </div>
@@ -271,69 +249,54 @@
             </t>
         </div>
 
-        <div t-if="state.view === 'list'"
-             class="od_list">
+        <div t-if="this.state.view === 'list'" class="od_list">
             <div class="od_list_header">
                 <div class="od_col_check">
-                    <i t-att-class="state.selected.size === state.filteredFiles.length ? 'bi bi-check-square-fill' : 'bi bi-square'"
-                       t-on-click="() => this.selectAll()"/>
+                    <i t-att-class="this.state.selected.size === this.state.filteredFiles.length ? 'bi bi-check-square-fill' : 'bi bi-square'" t-on-click="() =&gt; this.selectAll()"/>
                 </div>
-                <div class="od_col_name sortable" t-on-click="() => this.setSort('name')">
+                <div class="od_col_name sortable" t-on-click="() =&gt; this.setSort('name')">
                     Nombre
-                    <i t-if="state.sortBy === 'name'"
-                       t-att-class="`bi bi-caret-${state.sortDir === 'asc' ? 'up' : 'down'}-fill`"/>
+                    <i t-if="this.state.sortBy === 'name'" t-att-class="`bi bi-caret-${this.state.sortDir === 'asc' ? 'up' : 'down'}-fill`"/>
                 </div>
                 <div class="od_col_author">Creado por</div>
-                <div class="od_col_modified sortable" t-on-click="() => this.setSort('modified')">
+                <div class="od_col_modified sortable" t-on-click="() =&gt; this.setSort('modified')">
                     Última modificación
-                    <i t-if="state.sortBy === 'modified'"
-                       t-att-class="`bi bi-caret-${state.sortDir === 'asc' ? 'up' : 'down'}-fill`"/>
+                    <i t-if="this.state.sortBy === 'modified'" t-att-class="`bi bi-caret-${this.state.sortDir === 'asc' ? 'up' : 'down'}-fill`"/>
                 </div>
-                <div class="od_col_size sortable" t-on-click="() => this.setSort('size')">
+                <div class="od_col_size sortable" t-on-click="() =&gt; this.setSort('size')">
                     Tamaño
-                    <i t-if="state.sortBy === 'size'"
-                       t-att-class="`bi bi-caret-${state.sortDir === 'asc' ? 'up' : 'down'}-fill`"/>
+                    <i t-if="this.state.sortBy === 'size'" t-att-class="`bi bi-caret-${this.state.sortDir === 'asc' ? 'up' : 'down'}-fill`"/>
                 </div>
                 <div class="od_col_actions"/>
             </div>
-            <t t-foreach="state.filteredFiles" t-as="file" t-key="file.id">
-                <t t-set="ic" t-value="getFileIcon(file)"/>
-                <div class="od_list_row"
-                     t-att-draggable="!selectorMode and canEdit() ? 'true' : 'false'"
-                     t-on-dragstart="(ev) => this.onItemDragStart(file, ev)"
-                     t-on-dragend="() => this.onItemDragEnd()"
-                     t-on-dragover="(ev) => this.onFolderDragOver(file, ev)"
-                     t-on-dragleave="(ev) => this.onFolderDragLeave(file, ev)"
-                     t-on-drop="(ev) => this.onFolderDrop(file, ev)"
-                     t-att-class="{'selected': isSelected(file), 'od_drop_target': state.dropFolderId === file.id}"
-                     t-on-click="(ev) => this.selectForDetails(file, ev)"
-                     t-on-dblclick="() => this.openFolder(file)"
-                     t-on-contextmenu="(ev) => this.openCtxMenu(file, ev)">
-                    <div class="od_col_check" t-on-click.stop="(ev) => this.toggleSelect(file, ev)">
-                        <i t-att-class="isSelected(file) ? 'bi bi-check-square-fill' : 'bi bi-square'"/>
+            <t t-foreach="this.state.filteredFiles" t-as="file" t-key="file.id">
+                <t t-set="ic" t-value="this.getFileIcon(file)"/>
+                <div class="od_list_row" t-att-draggable="!this.selectorMode &amp;&amp; this.canEdit() ? 'true' : 'false'" t-on-dragstart="(ev) =&gt; this.onItemDragStart(file, ev)" t-on-dragend="() =&gt; this.onItemDragEnd()" t-on-dragover="(ev) =&gt; this.onFolderDragOver(file, ev)" t-on-dragleave="(ev) =&gt; this.onFolderDragLeave(file, ev)" t-on-drop="(ev) =&gt; this.onFolderDrop(file, ev)" t-att-class="{'selected': this.isSelected(file), 'od_drop_target': this.state.dropFolderId === file.id}" t-on-click="(ev) =&gt; this.selectForDetails(file, ev)" t-on-dblclick="() =&gt; this.openFolder(file)" t-on-contextmenu="(ev) =&gt; this.openCtxMenu(file, ev)">
+                    <div class="od_col_check" t-on-click.stop="(ev) =&gt; this.toggleSelect(file, ev)">
+                        <i t-att-class="this.isSelected(file) ? 'bi bi-check-square-fill' : 'bi bi-square'"/>
                     </div>
-                    <div class="od_col_name" t-on-click="() => this.openFolder(file)">
+                    <div class="od_col_name" t-on-click="() =&gt; this.openFolder(file)">
                         <i t-att-class="`bi ${ic.icon} od_listicon`" t-att-style="`color:${ic.color};`"/>
-                        <span class="od_listname"><t t-esc="file.name"/></span>
+                        <span class="od_listname"><t t-out="file.name"/></span>
                     </div>
-                    <div class="od_col_author"><span class="od_avatar"><t t-esc="getCreatorInitials(file)"/></span><span t-esc="getCreatedBy(file)"/></div>
-                    <div class="od_col_modified"><strong t-esc="formatRelativeDate(file.lastModifiedDateTime)"/><small t-esc="formatDate(file.lastModifiedDateTime)"/></div>
+                    <div class="od_col_author"><span class="od_avatar"><t t-out="this.getCreatorInitials(file)"/></span><span t-out="this.getCreatedBy(file)"/></div>
+                    <div class="od_col_modified"><strong t-out="this.formatRelativeDate(file.lastModifiedDateTime)"/><small t-out="this.formatDate(file.lastModifiedDateTime)"/></div>
                     <div class="od_col_size">
                         <t t-if="file.folder">—</t>
-                        <t t-else=""><t t-esc="formatBytes(file.size)"/></t>
+                        <t t-else=""><t t-out="this.formatBytes(file.size)"/></t>
                     </div>
-                    <div t-if="!selectorMode" class="od_col_actions">
-                        <button class="btn" t-on-click.stop="(ev) => this.toggleFavorite(file, ev)" t-att-title="isFavorite(file) ? 'Quitar favorito' : 'Marcar favorito'"><i t-att-class="isFavorite(file) ? 'bi bi-star-fill' : 'bi bi-star'"/></button>
-                        <button class="btn" t-on-click.stop="() => this.previewFile(file)" title="Vista previa">
+                    <div t-if="!this.selectorMode" class="od_col_actions">
+                        <button class="btn" t-on-click.stop="(ev) =&gt; this.toggleFavorite(file, ev)" t-att-title="this.isFavorite(file) ? 'Quitar favorito' : 'Marcar favorito'"><i t-att-class="this.isFavorite(file) ? 'bi bi-star-fill' : 'bi bi-star'"/></button>
+                        <button class="btn" t-on-click.stop="() =&gt; this.previewFile(file)" title="Vista previa">
                             <i class="bi bi-eye"/>
                         </button>
-                        <button t-if="!file.folder" class="btn" t-on-click.stop="() => this.downloadItem(file)" title="Descargar">
+                        <button t-if="!file.folder" class="btn" t-on-click.stop="() =&gt; this.downloadItem(file)" title="Descargar">
                             <i class="bi bi-download"/>
                         </button>
-                        <button t-if="canManage()" class="btn" t-on-click.stop="() => this.shareItem(file)" title="Compartir">
+                        <button t-if="this.canManage()" class="btn" t-on-click.stop="() =&gt; this.shareItem(file)" title="Compartir">
                             <i class="bi bi-share"/>
                         </button>
-                        <button class="btn" t-on-click.stop="(ev) => this.openCtxMenu(file, ev)" title="Más">
+                        <button class="btn" t-on-click.stop="(ev) =&gt; this.openCtxMenu(file, ev)" title="Más">
                             <i class="bi bi-three-dots-vertical"/>
                         </button>
                     </div>
@@ -344,93 +307,92 @@
                 </section>
 
                 <!-- PANEL DE DETALLES -->
-                <aside t-if="state.detailFile" class="od_details_panel">
+                <aside t-if="this.state.detailFile" class="od_details_panel">
                     <div class="od_details_header">
-                        <div><small>Detalles</small><h3 t-esc="state.detailFile.name"/></div>
-                        <button class="od_icon_button" t-on-click="() => this.closeDetails()"><i class="bi bi-x-lg"/></button>
+                        <div><small>Detalles</small><h3 t-out="this.state.detailFile.name"/></div>
+                        <button class="od_icon_button" t-on-click="() =&gt; this.closeDetails()"><i class="bi bi-x-lg"/></button>
                     </div>
                     <div class="od_details_preview">
-                        <t t-set="detailIcon" t-value="getFileIcon(state.detailFile)"/>
-                        <img t-if="!state.detailFile.folder" t-att-src="'/microsoft/thumbnail/' + state.detailFile.id + '?location_id=' + state.locationId + '&amp;size=large'" loading="lazy" alt="Miniatura" t-on-error="(ev) => ev.target.style.display = 'none'"/>
+                        <t t-set="detailIcon" t-value="this.getFileIcon(this.state.detailFile)"/>
+                        <img t-if="!this.state.detailFile.folder" t-att-src="'/microsoft/thumbnail/' + this.state.detailFile.id + '?location_id=' + this.state.locationId + '&amp;size=large'" loading="lazy" alt="Miniatura" t-on-error="(ev) =&gt; ev.target.style.display = 'none'"/>
                          <i t-att-class="`bi ${detailIcon.icon}`" t-att-style="`color:${detailIcon.color};`"/>
                     </div>
                     <div class="od_details_tabs">
-                        <button type="button" t-att-class="{'active': state.detailsTab === 'details'}" t-on-click="() => state.detailsTab = 'details'">Detalles</button>
-                        <button type="button" t-att-class="{'active': state.detailsTab === 'activity'}" t-on-click="() => this.showActivity(state.detailFile)">Actividad</button>
-                        <button t-if="!state.detailFile.folder" type="button" t-att-class="{'active': state.detailsTab === 'versions'}" t-on-click="() => { state.detailsTab = 'versions'; this.loadVersions(state.detailFile); }">Versiones</button>
+                        <button type="button" t-att-class="{'active': this.state.detailsTab === 'details'}" t-on-click="() =&gt; this.state.detailsTab = 'details'">Detalles</button>
+                        <button type="button" t-att-class="{'active': this.state.detailsTab === 'activity'}" t-on-click="() =&gt; this.showActivity(this.state.detailFile)">Actividad</button>
+                        <button t-if="!this.state.detailFile.folder" type="button" t-att-class="{'active': this.state.detailsTab === 'versions'}" t-on-click="() =&gt; { this.state.detailsTab = 'versions'; this.loadVersions(this.state.detailFile); }">Versiones</button>
                     </div>
-                    <dl t-if="state.detailsTab === 'details'" class="od_details_list">
-                        <div><dt>Creado por</dt><dd><span class="od_avatar"><t t-esc="getCreatorInitials(state.detailFile)"/></span><t t-esc="getCreatedBy(state.detailFile)"/></dd></div>
-                        <div><dt>Fecha de creación</dt><dd t-esc="formatDate(state.detailFile.createdDateTime)"/></div>
-                        <div><dt>Modificado por</dt><dd><span class="od_avatar"><t t-esc="getModifierInitials(state.detailFile)"/></span><t t-esc="getModifiedBy(state.detailFile)"/></dd></div>
-                        <div><dt>Última modificación</dt><dd><strong t-esc="formatRelativeDate(state.detailFile.lastModifiedDateTime)"/><small t-esc="formatDate(state.detailFile.lastModifiedDateTime)"/></dd></div>
-                        <div><dt>Ubicación</dt><dd><i class="bi bi-folder2"/><t t-esc="getCurrentPath()"/></dd></div>
-                        <div><dt>Tipo</dt><dd t-if="state.detailFile.folder">Carpeta</dd><dd t-else=""><t t-esc="(state.detailFile.file and state.detailFile.file.mimeType) or 'Archivo'"/></dd></div>
-                        <div t-if="!state.detailFile.folder"><dt>Tamaño</dt><dd t-esc="formatBytes(state.detailFile.size)"/></div>
+                    <dl t-if="this.state.detailsTab === 'details'" class="od_details_list">
+                        <div><dt>Creado por</dt><dd><span class="od_avatar"><t t-out="this.getCreatorInitials(this.state.detailFile)"/></span><t t-out="this.getCreatedBy(this.state.detailFile)"/></dd></div>
+                        <div><dt>Fecha de creación</dt><dd t-out="this.formatDate(this.state.detailFile.createdDateTime)"/></div>
+                        <div><dt>Modificado por</dt><dd><span class="od_avatar"><t t-out="this.getModifierInitials(this.state.detailFile)"/></span><t t-out="this.getModifiedBy(this.state.detailFile)"/></dd></div>
+                        <div><dt>Última modificación</dt><dd><strong t-out="this.formatRelativeDate(this.state.detailFile.lastModifiedDateTime)"/><small t-out="this.formatDate(this.state.detailFile.lastModifiedDateTime)"/></dd></div>
+                        <div><dt>Ubicación</dt><dd><i class="bi bi-folder2"/><t t-out="this.getCurrentPath()"/></dd></div>
+                        <div><dt>Tipo</dt><dd t-if="this.state.detailFile.folder">Carpeta</dd><dd t-else=""><t t-out="(this.state.detailFile.file &amp;&amp; this.state.detailFile.file.mimeType) || 'Archivo'"/></dd></div>
+                        <div t-if="!this.state.detailFile.folder"><dt>Tamaño</dt><dd t-out="this.formatBytes(this.state.detailFile.size)"/></div>
                     </dl>
-                    <div t-if="state.detailsTab === 'activity'" class="od_details_list p-3">
+                    <div t-if="this.state.detailsTab === 'activity'" class="od_details_list p-3">
                         <p class="text-muted">La actividad de auditoría todavía no está disponible en esta vista.</p>
                     </div>
-                    <div t-if="state.detailsTab === 'versions'" class="od_details_list p-3">
-                        <p t-if="state.versionsLoading">Consultando versiones...</p>
-                        <p t-elif="!state.versions.length" class="text-muted">No hay versiones disponibles.</p>
-                        <div t-foreach="state.versions" t-as="version" t-key="version.id" class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                            <div><strong t-esc="version.id"/><small class="d-block" t-esc="formatDate(version.lastModifiedDateTime)"/></div>
-                            <button t-if="!selectorMode and canManage()" type="button" class="btn btn-sm btn-outline-primary" t-on-click="() => this.restoreVersion(state.detailFile, version)">Restaurar</button>
+                    <div t-if="this.state.detailsTab === 'versions'" class="od_details_list p-3">
+                        <p t-if="this.state.versionsLoading">Consultando versiones...</p>
+                        <p t-elif="!this.state.versions.length" class="text-muted">No hay versiones disponibles.</p>
+                        <div t-foreach="this.state.versions" t-as="version" t-key="version.id" class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                            <div><strong t-out="version.id"/><small class="d-block" t-out="this.formatDate(version.lastModifiedDateTime)"/></div>
+                            <button t-if="!this.selectorMode &amp;&amp; this.canManage()" type="button" class="btn btn-sm btn-outline-primary" t-on-click="() =&gt; this.restoreVersion(this.state.detailFile, version)">Restaurar</button>
                         </div>
                     </div>
                     <div class="od_details_actions">
-                        <button t-if="!state.detailFile.folder" class="btn btn-primary" t-on-click="() => this.openExternal(state.detailFile)"><i class="bi bi-box-arrow-up-right"/> Abrir</button>
-                        <button class="btn btn-light" t-on-click="() => this.showProperties(state.detailFile)"><i class="bi bi-info-circle"/> Propiedades</button>
+                        <button t-if="!this.state.detailFile.folder" class="btn btn-primary" t-on-click="() =&gt; this.openExternal(this.state.detailFile)"><i class="bi bi-box-arrow-up-right"/> Abrir</button>
+                        <button class="btn btn-light" t-on-click="() =&gt; this.showProperties(this.state.detailFile)"><i class="bi bi-info-circle"/> Propiedades</button>
                     </div>
                 </aside>
             </div>
         </main>
 
         <!-- Selector de carpeta de destino (sin salir de Odoo) -->
-        <div t-if="state.moveDialog.open" class="od_move_overlay">
+        <div t-if="this.state.moveDialog.open" class="od_move_overlay">
             <div class="od_move_dialog" role="dialog" aria-modal="true">
-                <header><h3><i class="bi bi-folder-symlink"/> <t t-esc="state.moveDialog.action === 'copy' ? 'Copiar a...' : 'Mover a...'"/></h3><button class="btn" t-att-disabled="state.moveDialog.busy" t-on-click="() => this.closeMoveDialog()"><i class="bi bi-x-lg"/></button></header>
-                <p><t t-esc="(_operationItems || []).length"/> elemento(s) seleccionado(s)</p>
-                <div class="od_move_breadcrumb"><button class="btn btn-sm" t-on-click="() => this.loadMoveFolders(null, [])">Raíz</button>
-                    <t t-foreach="state.moveDialog.path" t-as="crumb" t-key="crumb.id"><i class="bi bi-chevron-right"/><button class="btn btn-sm" t-on-click="() => this.loadMoveFolders(crumb.id, state.moveDialog.path.slice(0, crumb_index + 1))"><t t-esc="crumb.name"/></button></t>
+                <header><h3><i class="bi bi-folder-symlink"/> <t t-out="this.state.moveDialog.action === 'copy' ? 'Copiar a...' : 'Mover a...'"/></h3><button class="btn" t-att-disabled="this.state.moveDialog.busy" t-on-click="() =&gt; this.closeMoveDialog()"><i class="bi bi-x-lg"/></button></header>
+                <p><t t-out="(this._operationItems || []).length"/> elemento(s) seleccionado(s)</p>
+                <div class="od_move_breadcrumb"><button class="btn btn-sm" t-on-click="() =&gt; this.loadMoveFolders(null, [])">Raíz</button>
+                    <t t-foreach="this.state.moveDialog.path" t-as="crumb" t-key="crumb.id"><i class="bi bi-chevron-right"/><button class="btn btn-sm" t-on-click="() =&gt; this.loadMoveFolders(crumb.id, this.state.moveDialog.path.slice(0, crumb_index + 1))"><t t-out="crumb.name"/></button></t>
                 </div>
                 <div class="od_move_folders">
-                    <p t-if="state.moveDialog.loading">Cargando carpetas...</p>
-                    <t t-foreach="state.moveDialog.folders" t-as="folder" t-key="folder.id"><button class="od_move_folder" t-att-disabled="state.moveDialog.busy" t-on-click="() => this.loadMoveFolders(folder.id, [...state.moveDialog.path, {id: folder.id, name: folder.name}])"><i class="bi bi-folder-fill"/><span t-esc="folder.name"/><i class="bi bi-chevron-right"/></button></t>
-                    <p t-if="!state.moveDialog.loading and !state.moveDialog.folders.length" class="text-muted">No hay subcarpetas.</p>
+                    <p t-if="this.state.moveDialog.loading">Cargando carpetas...</p>
+                    <t t-foreach="this.state.moveDialog.folders" t-as="folder" t-key="folder.id"><button class="od_move_folder" t-att-disabled="this.state.moveDialog.busy" t-on-click="() =&gt; this.loadMoveFolders(folder.id, [...state.moveDialog.path, {id: folder.id, name: folder.name}])"><i class="bi bi-folder-fill"/><span t-out="folder.name"/><i class="bi bi-chevron-right"/></button></t>
+                    <p t-if="!this.state.moveDialog.loading &amp;&amp; !this.state.moveDialog.folders.length" class="text-muted">No hay subcarpetas.</p>
                 </div>
-                <footer><button class="btn btn-light" t-att-disabled="state.moveDialog.busy" t-on-click="() => this.closeMoveDialog()">Cancelar</button><button class="btn btn-primary" t-att-disabled="state.moveDialog.busy or state.moveDialog.loading" t-on-click="() => this.executeMoveDialog()"><t t-esc="state.moveDialog.busy ? 'Procesando...' : 'Confirmar destino'"/></button></footer>
+                <footer><button class="btn btn-light" t-att-disabled="this.state.moveDialog.busy" t-on-click="() =&gt; this.closeMoveDialog()">Cancelar</button><button class="btn btn-primary" t-att-disabled="this.state.moveDialog.busy || this.state.moveDialog.loading" t-on-click="() =&gt; this.executeMoveDialog()"><t t-out="this.state.moveDialog.busy ? 'Procesando...' : 'Confirmar destino'"/></button></footer>
             </div>
         </div>
 
         <!-- CONTEXT MENU -->
-        <div t-if="state.ctxMenu.open and state.ctxMenu.file" class="od_ctxmenu"
-             t-att-style="`top:${state.ctxMenu.y}px; left:${state.ctxMenu.x}px;`">
-            <button class="btn" t-on-click="() => this.previewFile(state.ctxMenu.file)">
+        <div t-if="this.state.ctxMenu.open &amp;&amp; this.state.ctxMenu.file" class="od_ctxmenu" t-att-style="`top:${this.state.ctxMenu.y}px; left:${this.state.ctxMenu.x}px;`">
+            <button class="btn" t-on-click="() =&gt; this.previewFile(this.state.ctxMenu.file)">
                 <i class="bi bi-eye"/> Vista previa
             </button>
-            <button t-if="!selectorMode and state.ctxMenu.file and !state.ctxMenu.file.folder" class="btn" t-on-click="() => this.downloadItem(state.ctxMenu.file)">
+            <button t-if="!this.selectorMode &amp;&amp; this.state.ctxMenu.file &amp;&amp; !this.state.ctxMenu.file.folder" class="btn" t-on-click="() =&gt; this.downloadItem(this.state.ctxMenu.file)">
                 <i class="bi bi-download"/> Descargar
             </button>
-            <button t-if="!selectorMode and canEdit()" class="btn" t-on-click="() => this.openMoveDialog('move', [state.ctxMenu.file])"><i class="bi bi-folder-symlink"/> Mover a...</button>
-            <button t-if="!selectorMode and canEdit()" class="btn" t-on-click="() => this.openMoveDialog('copy', [state.ctxMenu.file])"><i class="bi bi-files"/> Copiar a...</button>
-            <button t-if="!selectorMode and canManage()" class="btn" t-on-click="() => this.shareItem(state.ctxMenu.file)">
+            <button t-if="!this.selectorMode &amp;&amp; this.canEdit()" class="btn" t-on-click="() =&gt; this.openMoveDialog('move', [this.state.ctxMenu.file])"><i class="bi bi-folder-symlink"/> Mover a...</button>
+            <button t-if="!this.selectorMode &amp;&amp; this.canEdit()" class="btn" t-on-click="() =&gt; this.openMoveDialog('copy', [this.state.ctxMenu.file])"><i class="bi bi-files"/> Copiar a...</button>
+            <button t-if="!this.selectorMode &amp;&amp; this.canManage()" class="btn" t-on-click="() =&gt; this.shareItem(this.state.ctxMenu.file)">
                 <i class="bi bi-share"/> Compartir
             </button>
-            <t t-if="!selectorMode and canEdit()">
+            <t t-if="!this.selectorMode &amp;&amp; this.canEdit()">
                 <div class="od_ctxsep"/>
-                <button class="btn" t-on-click="() => this.renameItem(state.ctxMenu.file)">
+                <button class="btn" t-on-click="() =&gt; this.renameItem(this.state.ctxMenu.file)">
                     <i class="bi bi-pencil"/> Renombrar
                 </button>
             </t>
-            <button t-if="!selectorMode and state.ctxMenu.file and !state.ctxMenu.file.folder" class="btn" t-on-click="() => { this.selectForDetails(state.ctxMenu.file); this.state.detailsTab = 'versions'; this.loadVersions(state.ctxMenu.file); this.closeCtxMenu(); }"><i class="bi bi-clock-history"/> Versiones</button>
-            <button class="btn" t-on-click="() => this.showProperties(state.ctxMenu.file)">
+            <button t-if="!this.selectorMode &amp;&amp; this.state.ctxMenu.file &amp;&amp; !this.state.ctxMenu.file.folder" class="btn" t-on-click="() =&gt; { this.selectForDetails(this.state.ctxMenu.file); this.state.detailsTab = 'versions'; this.loadVersions(this.state.ctxMenu.file); this.closeCtxMenu(); }"><i class="bi bi-clock-history"/> Versiones</button>
+            <button class="btn" t-on-click="() =&gt; this.showProperties(this.state.ctxMenu.file)">
                 <i class="bi bi-info-circle"/> Propiedades
             </button>
-            <t t-if="!selectorMode and canManage()">
+            <t t-if="!this.selectorMode &amp;&amp; this.canManage()">
                 <div class="od_ctxsep"/>
-                <button class="btn danger" t-on-click="() => this.deleteItem(state.ctxMenu.file)">
+                <button class="btn danger" t-on-click="() =&gt; this.deleteItem(this.state.ctxMenu.file)">
                     <i class="bi bi-trash"/> Eliminar
                 </button>
             </t>
@@ -441,23 +403,22 @@
 
 <!-- ============== CONFIRM DIALOG ============== -->
 <t t-name="odoo_onedrive_integration.ConfirmDialog">
-    <Dialog title="props.title or 'Confirmar'" size="'md'" contentClass="'od_dialog'">
+    <Dialog title="this.props.title || 'Confirmar'" size="'md'" contentClass="'od_dialog'">
         <div class="od_dialog_body">
-            <div class="od_dialog_icon" t-att-class="{'danger': props.danger}">
-                <i t-att-class="`bi ${props.icon || 'bi-question-circle'}`"/>
+            <div class="od_dialog_icon" t-att-class="{'danger': this.props.danger}">
+                <i t-att-class="`bi ${this.props.icon || 'bi-question-circle'}`"/>
             </div>
             <div class="od_dialog_text">
-                <h4><t t-esc="props.message"/></h4>
-                <p t-if="props.description"><t t-esc="props.description"/></p>
+                <h4><t t-out="this.props.message"/></h4>
+                <p t-if="this.props.description"><t t-out="this.props.description"/></p>
             </div>
         </div>
         <t t-set-slot="footer">
-            <button class="btn btn-light" t-on-click="() => this.cancel()">
-                <t t-esc="props.cancelLabel or 'Cancelar'"/>
+            <button class="btn btn-light" t-on-click="() =&gt; this.cancel()">
+                <t t-out="this.props.cancelLabel || 'Cancelar'"/>
             </button>
-            <button t-att-class="props.danger ? 'btn btn-danger' : 'btn btn-primary'"
-                    t-on-click="() => this.confirm()">
-                <t t-esc="props.confirmLabel or 'Confirmar'"/>
+            <button t-att-class="this.props.danger ? 'btn btn-danger' : 'btn btn-primary'" t-on-click="() =&gt; this.confirm()">
+                <t t-out="this.props.confirmLabel || 'Confirmar'"/>
             </button>
         </t>
     </Dialog>
@@ -466,25 +427,20 @@
 
 <!-- ============== PROMPT DIALOG ============== -->
 <t t-name="odoo_onedrive_integration.PromptDialog">
-    <Dialog title="props.title" size="'md'" contentClass="'od_dialog'">
+    <Dialog title="this.props.title" size="'md'" contentClass="'od_dialog'">
         <div class="od_dialog_body">
             <div class="od_dialog_icon">
-                <i t-att-class="`bi ${props.icon || 'bi-pencil'}`"/>
+                <i t-att-class="`bi ${this.props.icon || 'bi-pencil'}`"/>
             </div>
             <div class="od_dialog_text" style="flex:1;">
-                <label t-if="props.label" class="od_label"><t t-esc="props.label"/></label>
-                <input type="text" class="form-control"
-                       t-ref="input"
-                       t-att-value="state.value"
-                       t-att-placeholder="props.placeholder || ''"
-                       t-on-input="(ev) => state.value = ev.target.value"
-                       t-on-keydown="onKeyDown"/>
+                <label t-if="this.props.label" class="od_label"><t t-out="this.props.label"/></label>
+                <input type="text" class="form-control" t-ref="this.inputRef" t-att-value="this.state.value" t-att-placeholder="this.props.placeholder || ''" t-on-input="(ev) =&gt; this.state.value = ev.target.value" t-on-keydown="this.onKeyDown"/>
             </div>
         </div>
         <t t-set-slot="footer">
-            <button class="btn btn-light" t-on-click="() => this.cancel()">Cancelar</button>
-            <button class="btn btn-primary" t-on-click="() => this.confirm()">
-                <t t-esc="props.confirmLabel or 'Aceptar'"/>
+            <button class="btn btn-light" t-on-click="() =&gt; this.cancel()">Cancelar</button>
+            <button class="btn btn-primary" t-on-click="() =&gt; this.confirm()">
+                <t t-out="this.props.confirmLabel || 'Aceptar'"/>
             </button>
         </t>
     </Dialog>
@@ -493,45 +449,45 @@
 
 <!-- ============== FILE PREVIEW DIALOG ============== -->
 <t t-name="odoo_onedrive_integration.FilePreviewDialog">
-    <Dialog title="props.file.name" size="'xl'" contentClass="'od_preview_dialog'">
+    <Dialog title="this.props.file.name" size="'xl'" contentClass="'od_preview_dialog'">
         <div class="od_preview_body">
-            <div t-if="state.loading" class="od_preview_loading">
+            <div t-if="this.state.loading" class="od_preview_loading">
                 <div class="od_spinner"/>
                 <p>Cargando vista previa...</p>
             </div>
-            <div t-elif="state.error" class="od_preview_error">
-                <i t-att-class="`bi ${icon.icon}`" t-att-style="`color:${icon.color};`"/>
-                <h3><t t-esc="state.error"/></h3>
+            <div t-elif="this.state.error" class="od_preview_error">
+                <i t-att-class="`bi ${this.icon.icon}`" t-att-style="`color:${this.icon.color};`"/>
+                <h3><t t-out="this.state.error"/></h3>
                 <p>Descarga el archivo para verlo</p>
             </div>
             <div t-else="" class="od_preview_content">
-                <iframe t-att-src="state.previewUrl" frameborder="0" allowfullscreen="allowfullscreen"/>
+                <iframe t-att-src="this.state.previewUrl" frameborder="0" allowfullscreen="allowfullscreen"/>
             </div>
 
             <div class="od_preview_info">
                 <div class="od_info_block">
-                    <i t-att-class="`bi ${icon.icon}`" t-att-style="`color:${icon.color};`"/>
+                    <i t-att-class="`bi ${this.icon.icon}`" t-att-style="`color:${this.icon.color};`"/>
                     <div>
-                        <div class="od_info_name"><t t-esc="props.file.name"/></div>
+                        <div class="od_info_name"><t t-out="this.props.file.name"/></div>
                         <div class="od_info_meta">
-                            <span t-if="props.file.size"><t t-esc="formatBytes(props.file.size)"/> · </span>
-                            <span><t t-esc="formatDate(props.file.lastModifiedDateTime)"/></span>
+                            <span t-if="this.props.file.size"><t t-out="this.formatBytes(this.props.file.size)"/> · </span>
+                            <span><t t-out="this.formatDate(this.props.file.lastModifiedDateTime)"/></span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
         <t t-set-slot="footer">
-            <button t-if="props.onDelete" class="btn btn-danger" t-on-click="() => this.remove()">
+            <button t-if="this.props.onDelete" class="btn btn-danger" t-on-click="() =&gt; this.remove()">
                 <i class="bi bi-trash"/> Eliminar
             </button>
-            <button t-if="props.onShare" class="btn btn-light" t-on-click="() => this.share()">
+            <button t-if="this.props.onShare" class="btn btn-light" t-on-click="() =&gt; this.share()">
                 <i class="bi bi-share"/> Compartir
             </button>
-            <button class="btn btn-primary" t-on-click="() => this.download()">
+            <button class="btn btn-primary" t-on-click="() =&gt; this.download()">
                 <i class="bi bi-download"/> Descargar
             </button>
-            <button t-if="props.onOpenExternal" class="btn btn-primary" t-on-click="() => this.openExternal()">
+            <button t-if="this.props.onOpenExternal" class="btn btn-primary" t-on-click="() =&gt; this.openExternal()">
                 <i class="bi bi-box-arrow-up-right"/> Abrir en Microsoft 365
             </button>
         </t>
@@ -543,20 +499,16 @@
 <t t-name="odoo_onedrive_integration.ShareDialog">
     <Dialog title="'Compartir archivo'" size="'md'" contentClass="'od_dialog'">
         <div class="od_share_body">
-            <h4><i class="bi bi-share-fill"/> <t t-esc="props.file.name"/></h4>
+            <h4><i class="bi bi-share-fill"/> <t t-out="this.props.file.name"/></h4>
 
             <label class="od_label">Permisos</label>
             <div class="od_radio_group">
                 <label class="od_radio">
-                    <input type="radio" name="stype" value="view"
-                           t-att-checked="state.shareType === 'view'"
-                           t-on-change="() => state.shareType = 'view'"/>
+                    <input type="radio" name="stype" value="view" t-att-checked="this.state.shareType === 'view'" t-on-change="() =&gt; this.state.shareType = 'view'"/>
                     <span><i class="bi bi-eye"/> Solo lectura</span>
                 </label>
                 <label class="od_radio">
-                    <input type="radio" name="stype" value="edit"
-                           t-att-checked="state.shareType === 'edit'"
-                           t-on-change="() => state.shareType = 'edit'"/>
+                    <input type="radio" name="stype" value="edit" t-att-checked="this.state.shareType === 'edit'" t-on-change="() =&gt; this.state.shareType = 'edit'"/>
                     <span><i class="bi bi-pencil"/> Edición</span>
                 </label>
             </div>
@@ -564,33 +516,27 @@
             <label class="od_label">Acceso</label>
             <div class="od_radio_group">
                 <label class="od_radio">
-                    <input type="radio" name="scope" value="anonymous"
-                           t-att-checked="state.scope === 'anonymous'"
-                           t-on-change="() => state.scope = 'anonymous'"/>
+                    <input type="radio" name="scope" value="anonymous" t-att-checked="this.state.scope === 'anonymous'" t-on-change="() =&gt; this.state.scope = 'anonymous'"/>
                     <span><i class="bi bi-globe"/> Cualquiera con el enlace (no recomendado)</span>
                 </label>
                 <label class="od_radio">
-                    <input type="radio" name="scope" value="organization"
-                           t-att-checked="state.scope === 'organization'"
-                           t-on-change="() => state.scope = 'organization'"/>
+                    <input type="radio" name="scope" value="organization" t-att-checked="this.state.scope === 'organization'" t-on-change="() =&gt; this.state.scope = 'organization'"/>
                     <span><i class="bi bi-building"/> Solo mi organización</span>
                 </label>
             </div>
 
-            <div t-if="state.link" class="od_link_box">
-                <input type="text" readonly="readonly" t-att-value="state.link"/>
-                <button class="btn btn-primary btn-sm" t-on-click="() => this.copyLink()">
+            <div t-if="this.state.link" class="od_link_box">
+                <input type="text" readonly="readonly" t-att-value="this.state.link"/>
+                <button class="btn btn-primary btn-sm" t-on-click="() =&gt; this.copyLink()">
                     <i class="bi bi-clipboard"/> Copiar
                 </button>
             </div>
         </div>
         <t t-set-slot="footer">
-            <button class="btn btn-light" t-on-click="() => this.closeDialog()">Cerrar</button>
-            <button class="btn btn-primary"
-                    t-att-disabled="state.loading"
-                    t-on-click="() => this.generate()">
+            <button class="btn btn-light" t-on-click="() =&gt; this.closeDialog()">Cerrar</button>
+            <button class="btn btn-primary" t-att-disabled="this.state.loading" t-on-click="() =&gt; this.generate()">
                 <i class="bi bi-link-45deg"/>
-                <t t-if="state.loading"> Generando...</t>
+                <t t-if="this.state.loading"> Generando...</t>
                 <t t-else=""> Generar enlace</t>
             </button>
         </t>
@@ -603,39 +549,39 @@
     <Dialog title="'Propiedades'" size="'md'" contentClass="'od_dialog'">
         <div class="od_props_body">
             <div class="od_props_header">
-                <i t-att-class="`bi ${icon.icon}`" t-att-style="`color:${icon.color};`"/>
-                <h4><t t-esc="props.file.name"/></h4>
+                <i t-att-class="`bi ${this.icon.icon}`" t-att-style="`color:${this.icon.color};`"/>
+                <h4><t t-out="this.props.file.name"/></h4>
             </div>
             <table class="od_props_table">
                 <tr>
                     <th>Tipo</th>
-                    <td t-if="props.file.folder">Carpeta</td>
-                    <td t-else=""><t t-esc="(props.file.file and props.file.file.mimeType) or 'Archivo'"/></td>
+                    <td t-if="this.props.file.folder">Carpeta</td>
+                    <td t-else=""><t t-out="(this.props.file.file &amp;&amp; this.props.file.file.mimeType) || 'Archivo'"/></td>
                 </tr>
-                <tr t-if="!props.file.folder">
+                <tr t-if="!this.props.file.folder">
                     <th>Tamaño</th>
-                    <td><t t-esc="formatBytes(props.file.size)"/></td>
+                    <td><t t-out="this.formatBytes(this.props.file.size)"/></td>
                 </tr>
-                <tr t-if="props.file.folder">
+                <tr t-if="this.props.file.folder">
                     <th>Elementos</th>
-                    <td><t t-esc="(props.file.folder and props.file.folder.childCount) or 0"/></td>
+                    <td><t t-out="(this.props.file.folder &amp;&amp; this.props.file.folder.childCount) || 0"/></td>
                 </tr>
                 <tr>
                     <th>Creado</th>
-                    <td><t t-esc="formatDate(props.file.createdDateTime)"/></td>
+                    <td><t t-out="this.formatDate(this.props.file.createdDateTime)"/></td>
                 </tr>
                 <tr>
                     <th>Modificado</th>
-                    <td><t t-esc="formatDate(props.file.lastModifiedDateTime)"/></td>
+                    <td><t t-out="this.formatDate(this.props.file.lastModifiedDateTime)"/></td>
                 </tr>
-                <tr t-if="props.file.webUrl">
+                <tr t-if="this.props.file.webUrl">
                     <th>URL</th>
-                    <td><a t-att-href="props.file.webUrl" target="_blank">Abrir en Microsoft 365</a></td>
+                    <td><a t-att-href="this.props.file.webUrl" target="_blank">Abrir en Microsoft 365</a></td>
                 </tr>
             </table>
         </div>
         <t t-set-slot="footer">
-            <button class="btn btn-primary" t-on-click="() => this.closeDialog()">Cerrar</button>
+            <button class="btn btn-primary" t-on-click="() =&gt; this.closeDialog()">Cerrar</button>
         </t>
     </Dialog>
 </t>

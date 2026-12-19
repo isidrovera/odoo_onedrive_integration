@@ -1,7 +1,6 @@
-
 /** @odoo-module **/
 
-import { Component, useState } from "@odoo/owl";
+import { Component, proxy, useProps, t } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { useService } from "@web/core/utils/hooks";
 
@@ -9,22 +8,22 @@ export class ConfirmDialog extends Component {
     static template = "odoo_onedrive_integration.ConfirmDialog";
     static components = { Dialog };
 
-    static props = {
-        close: Function,
-        title: { type: String, optional: true },
-        message: String,
-        description: { type: String, optional: true },
-        icon: { type: String, optional: true },
-        danger: { type: Boolean, optional: true },
-        confirmLabel: { type: String, optional: true },
-        cancelLabel: { type: String, optional: true },
-        onConfirm: Function,
-    };
+    props = useProps({
+        close: t.function(),
+        title: t.string().optional(),
+        message: t.string(),
+        description: t.string().optional(),
+        icon: t.string().optional(),
+        danger: t.boolean().optional(),
+        confirmLabel: t.string().optional(),
+        cancelLabel: t.string().optional(),
+        onConfirm: t.function(),
+    });
 
     setup() {
         this.notification = useService("notification");
 
-        this.state = useState({
+        this.state = proxy({
             loading: false,
         });
     }
