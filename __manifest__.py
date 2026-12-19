@@ -1,6 +1,6 @@
 {
     "name": "Microsoft 365 - OneDrive y SharePoint",
-    "version": "19.0.2.0.0",
+    "version": "20.0.2.0.0",
     "summary": "OneDrive, SharePoint, invitados, grupos y administración Microsoft 365",
     "author": "Copier Company SAC",
     "category": "Productivity/Documents",
@@ -8,8 +8,7 @@
     "depends": ["base", "web", "mail"],
     "data": [
         "security/microsoft_security.xml",
-        "security/ir.model.access.csv",
-        "security/microsoft_record_rules.xml",
+        "security/ir.access.csv",
         "data/ir_config_parameter.xml",
         "data/ir_cron.xml",
         "views/microsoft_tenant_views.xml",
