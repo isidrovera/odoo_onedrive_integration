@@ -23,7 +23,7 @@
         "views/microsoft_menus.xml",
     ],
     "assets": {
-        "web.assets_backend": [
+        "web.assets_web": [
             "odoo_onedrive_integration/static/src/scss/bootstrap_icons.scss",
             "odoo_onedrive_integration/static/src/scss/onedrive_app.scss",
             "odoo_onedrive_integration/static/src/js/utils/file_utils.js",
